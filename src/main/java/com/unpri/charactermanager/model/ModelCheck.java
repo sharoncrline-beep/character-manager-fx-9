@@ -98,6 +98,12 @@ public class ModelCheck {
             nullRejected
         );
 
+        //Pemeriksaan 11: Pencarian nama tidak membedakan huruf besar dan kecil
+        check(
+            "Nama karakter terdeteksi tanpa membedakan huruf besar dan kecil",
+            manager.isNameTaken("MERLIN")
+        );
+
         System.out.println("====================");
         System.out.println("Semua pemeriksaan selesai.");
     }
