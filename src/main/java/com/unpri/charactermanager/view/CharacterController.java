@@ -128,6 +128,15 @@ public class CharacterController {
         messageLabel.setText(text);
         messageLabel.setStyle("-fx-text-fill: #0a8f6a;");
     }
+
+        /** Dari onAction="#handleReset": kosongkan input dan pesan, tanpa menyimpan. */
+    @FXML
+    private void handleReset() {
+        clearMessage();
+        resetInputs();
+        nameField.requestFocus();
+        
+    }
     private void clearMessage() {
         messageLabel.setText(" ");
         messageLabel.setStyle("");
