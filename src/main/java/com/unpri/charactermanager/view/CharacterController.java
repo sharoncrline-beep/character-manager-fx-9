@@ -1,5 +1,6 @@
 package com.unpri.charactermanager.view;
 
+import javafx.scene.control.Control;
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
 import com.unpri.charactermanager.model.CharacterType;
@@ -64,6 +65,69 @@ public class CharacterController {
         return card;
     }
 
+        /** Dari onAction="#handleSave": baca, bersihkan, validasi, serahkan ke Model. */
+    @FXML
+    private void handleSave() {
+        clearMessage();
+
+        String name = nameField.getText().trim();
+        String problem = validateName(name);
+        if (problem != null) {
+            showError(problem, nameField);
+            nameField.requestFocus();
+            return;
+        }
+
+        int level;
+        try {
+            level = Integer.parseInt(levelSpinner.getEditor().getText().trim());
+        } catch (NumberFormatException ex) {
+            showError("Level harus berupa angka", levelSpinner);
+            return;
+        }
+
+        CharacterType role = typeCombo.getValue();
+
+        try {
+            manager.addCharacter(new Character(name, role, level));
+        } catch (IllegalArgumentException ex) {
+            showError(ex.getMessage(), levelSpinner);
+            return;
+        }
+
+        resetInputs();
+        showSuccess("Tersimpan: " + name);
+        nameField.requestFocus();
+        refreshList();
+    }
+
+    /** Mengembalikan pesan error pertama, atau null bila nama lolos. Hanya MEMERIKSA. */
+    private String validateName(String name) {
+        if (name.isEmpty())                 return "Nama wajib diisi";
+        if (name.length() < 3 || name.length() > 20)
+                                            return "Nama harus 3-20 karakter";
+        if (!name.matches("[A-Za-z ]+"))    return "Nama hanya huruf dan spasi";
+        if (manager.isNameTaken(name))      return "Nama sudah dipakai";
+        return null;
+    }
+
+    private void resetInputs() {
+        nameField.clear();
+        typeCombo.getSelectionModel().selectFirst();
+        levelSpinner.getValueFactory().setValue(1);
+        levelSpinner.getEditor().setText("1");
+    }
+
+    private void showError(String text, Control source) {
+        messageLabel.setText(text);
+        messageLabel.setStyle("-fx-text-fill: #d63031;");
+        source.setStyle("-fx-border-color: #d63031; -fx-border-width: 2;");
+    }
+
+    private void showSuccess(String text) {
+        messageLabel.setText(text);
+        messageLabel.setStyle("-fx-text-fill: #0a8f6a;");
+    }
     private void clearMessage() {
         messageLabel.setText(" ");
         messageLabel.setStyle("");
