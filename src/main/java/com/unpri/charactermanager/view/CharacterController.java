@@ -135,9 +135,9 @@ public class CharacterController {
         clearMessage();
         resetInputs();
         nameField.requestFocus();
-        
+
     }
-    private void clearMessage() {
+    private void clearMessage() { 
         messageLabel.setText(" ");
         messageLabel.setStyle("");
         nameField.setStyle("");
