@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.unpri.charactermanager.view.CharacterController"
+            prefWidth="760" prefHeight="440">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="16" right="16" bottom="8" left="16"/></padding>
+            <Label text="Character Manager" style="-fx-font-size: 22; -fx-font-weight: bold;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="countLabel" text=" "/>
+        </HBox>
+    </top>
+    <left>
+        <VBox spacing="6" prefWidth="250">
+            <padding><Insets top="8" right="16" bottom="8" left="16"/></padding>
+            <Label text="Tambah Karakter" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+            <Label text="Nama:"/>
+            <TextField fx:id="nameField" onAction="#handleSave"/>
+            <Label text="Role:"/>
+            <ComboBox fx:id="typeCombo" maxWidth="Infinity"/>
+            <Label text="Level:"/>
+            <Spinner fx:id="levelSpinner" editable="true" maxWidth="Infinity"/>
+            <Label fx:id="messageLabel" text=" "/>
+            <Button text="Simpan" maxWidth="Infinity" onAction="#handleSave"/>
+            <Button text="Reset" maxWidth="Infinity" onAction="#handleReset"/>
+        </VBox>
+    </left>
+    <center>
+        <ScrollPane fitToWidth="true">
+            <VBox fx:id="cardsBox" spacing="8">
+                <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+            </VBox>
+        </ScrollPane>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-background-color: #dfe6e9;">
+            <padding><Insets top="6" right="16" bottom="6" left="16"/></padding>
+            <Label fx:id="statusLabel" text=" "/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="avgLevelLabel" text=" "/>
+        </HBox>
+    </bottom>
+</BorderPane>
