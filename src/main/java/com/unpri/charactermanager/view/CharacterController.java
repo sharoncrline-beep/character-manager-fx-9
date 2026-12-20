@@ -51,7 +51,7 @@ private void initialize() {
     typeCombo.getSelectionModel().selectFirst();
 
     levelSpinner.setValueFactory(
-            new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 99, 1));
+            new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 1));
 
     filterCombo.getItems().clear();
     filterCombo.getItems().add(ALL_ROLES);
@@ -166,6 +166,11 @@ private void selectCard(Label card, Character c) {
         } catch (NumberFormatException ex) {
             showError("Level harus berupa angka", levelSpinner);
             return;
+        }
+
+        if (level < 1 || level > 99) {
+        showError("Level harus 1-99", levelSpinner);
+        return;
         }
 
         CharacterType role = typeCombo.getValue();
