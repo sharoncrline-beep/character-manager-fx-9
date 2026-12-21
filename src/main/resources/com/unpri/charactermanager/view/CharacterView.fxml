@@ -63,6 +63,13 @@
             <Button text="Reset"
                     maxWidth="Infinity"
                     onAction="#handleReset"/>
+
+            <Button fx:id="deleteButton"
+                    text="Hapus Karakter"
+                    maxWidth="Infinity"
+                    onAction="#handleDelete"
+                    disable="true"/>
+
         </VBox>
     </left>
 

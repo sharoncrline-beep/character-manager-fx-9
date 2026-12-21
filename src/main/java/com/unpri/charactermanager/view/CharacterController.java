@@ -31,6 +31,7 @@ public class CharacterController {
     @FXML private ComboBox<String> filterCombo;
     @FXML private Label nameCounter;
     @FXML private Button saveButton;
+    @FXML private Button deleteButton;
 
     private static final String ALL_ROLES = "SEMUA";
 
@@ -43,6 +44,7 @@ private static final String CARD_HOVER    = "-fx-background-color: #b2bec3; " + 
 private static final String CARD_SELECTED = "-fx-background-color: #6c5ce7; -fx-text-fill: white; " + BASE;
 
 private Label selectedCard; // kartu terpilih (null = tidak ada)
+private Character selectedCharacter;
 
     /** Dipanggil FXMLLoader setelah semua field @FXML terisi. */
 @FXML
@@ -86,8 +88,10 @@ private void onNameChanged(String newText) {
 
     /** Membangun ulang kartu dari data Model dan memperbarui penghitung dan bar status. */
     private void refreshList() {
-    cardsBox.getChildren().clear();
-    selectedCard = null;
+        cardsBox.getChildren().clear();
+        selectedCard = null;
+        selectedCharacter = null;
+        deleteButton.setDisable(true);
 
     java.util.List<Character> visible = visibleCharacters();
 
@@ -126,7 +130,14 @@ private void onNameChanged(String newText) {
         if (card != selectedCard) card.setStyle(CARD_NORMAL);
     });
 
-    card.setOnMouseClicked(e -> selectCard(card, c));
+    card.setOnMouseClicked(e -> {
+        if (e.getClickCount() == 2) {
+            nameField.setText(c.getName());
+            nameField.requestFocus();
+        } else if (e.getClickCount() == 1) {
+            selectCard(card, c);
+        }
+    });
 
     return card;
 }
@@ -138,12 +149,16 @@ private void selectCard(Label card, Character c) {
 
     if (selectedCard == card) {
         selectedCard = null;
-        statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter  |  Siap");
+        selectedCharacter = null;
+        deleteButton.setDisable(true);
+        statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter | Siap");
         return;
     }
 
     selectedCard = card;
+    selectedCharacter = c;
     card.setStyle(CARD_SELECTED);
+    deleteButton.setDisable(false);
     statusLabel.setText("Dipilih: " + c.getName() + " | " + c.getType() + " | Lv." + c.getLevel());
 }
 
@@ -232,6 +247,24 @@ private void selectCard(Label card, Character c) {
         resetForm();
         nameField.requestFocus();
 
+    }
+    @FXML
+    private void handleDelete() {
+        if (selectedCharacter == null) {
+            return;
+        }
+
+        String deletedName = selectedCharacter.getName();
+
+        manager.removeCharacter(selectedCharacter);
+
+        selectedCard = null;
+        selectedCharacter = null;
+        deleteButton.setDisable(true);
+
+        refreshList();
+
+        statusLabel.setText("Karakter " + deletedName + " berhasil dihapus");
     }
     private void clearMessage() { 
         messageLabel.setText(" ");
