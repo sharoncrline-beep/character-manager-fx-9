@@ -252,7 +252,7 @@ private void selectCard(Label card, Character c) {
 
         String deletedName = selectedCharacter.getName();
 
-        manager.removeCharacter(selectedCharacter);
+        manager.removeCharacter(deletedName);
 
         selectedCard = null;
         selectedCharacter = null;

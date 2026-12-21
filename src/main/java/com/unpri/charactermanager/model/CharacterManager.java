@@ -67,9 +67,9 @@ public class CharacterManager {
         return false;
     }
 
-    public void removeCharacter(Character character) {
-        characterList.remove(character);
-    }
+    public void removeCharacter(String name) {
+        characterList.removeIf(c -> c.getName().equalsIgnoreCase(name));
+}
 
     public double getAverageLevel() {
         if (characterList.isEmpty()) {
