@@ -33,6 +33,11 @@ public class CharacterController {
 
 
     private CharacterManager manager;                         // Model, diserahkan oleh Application
+    private static final String BASE = "-fx-background-radius: 6; -fx-padding: 8 12;";
+    private static final String CARD_NORMAL   = "-fx-background-color: #dfe6e9; " + BASE;
+    private static final String CARD_HOVER    = "-fx-background-color: #b2bec3; " + BASE;
+    private static final String CARD_SELECTED = "-fx-background-color: #6c5ce7; -fx-text-fill: white; " + BASE;
+    private Label selectedCard;          // kartu terpilih (null = tidak ada)
 
     /** Dipanggil FXMLLoader setelah semua field @FXML terisi. */
     @FXML
@@ -63,6 +68,7 @@ public class CharacterController {
     /** Membangun ulang kartu dari data Model dan memperbarui penghitung dan bar status. */
     private void refreshList() {
         cardsBox.getChildren().clear();
+                selectedCard = null;                                         // kartu lama sudah dibuang
         for (Character c : manager.getAllCharacters()) {
             cardsBox.getChildren().add(createCard(c));
         }
@@ -72,15 +78,37 @@ public class CharacterController {
         avgLevelLabel.setText(String.format("Rata-rata level: %.1f", manager.getAverageLevel()));
     }
 
-    private Label createCard(Character c) {
+        private Label createCard(Character c) {
         String info = c.getName() + " | " + c.getType()
                     + " | Lv." + c.getLevel()
                     + " | HP:" + c.getHitPoints()
                     + " | ATK:" + c.getAttackPower();
         Label card = new Label(info);
         card.setMaxWidth(Double.MAX_VALUE);
-        card.setStyle("-fx-background-color: #dfe6e9; -fx-background-radius: 6; -fx-padding: 8 12;");
+        card.setStyle(CARD_NORMAL);
+
+        card.setOnMouseEntered(e -> {                                // pointer masuk
+            if (card != selectedCard) card.setStyle(CARD_HOVER);
+        });
+        card.setOnMouseExited(e -> {                                 // pointer keluar
+            if (card != selectedCard) card.setStyle(CARD_NORMAL);
+        });
+        card.setOnMouseClicked(e -> selectCard(card, c));            // klik = pilih
         return card;
+    }
+
+        private void selectCard(Label card, Character c) {
+        if (selectedCard != null) {
+            selectedCard.setStyle(CARD_NORMAL);                      // kartu lama kembali normal
+        }
+        if (selectedCard == card) {                                  // klik kartu yang sama = batalkan pilihan
+            selectedCard = null;
+            statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter  |  Siap");
+            return;
+        }
+        selectedCard = card;
+        card.setStyle(CARD_SELECTED);
+        statusLabel.setText("Dipilih: " + c.getName() + " | " + c.getType() + " | Lv." + c.getLevel());
     }
 
         /** Dari onAction="#handleSave": baca, bersihkan, validasi, serahkan ke Model. */
