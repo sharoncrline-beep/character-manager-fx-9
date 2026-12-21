@@ -101,11 +101,7 @@ private void onNameChanged(String newText) {
 
     int total = manager.getTotalCharacters();
 
-    if (visible.size() == total) {
-        countLabel.setText(total + " karakter");
-    } else {
-        countLabel.setText(visible.size() + " dari " + total + " karakter");
-    }
+    countLabel.setText(visible.size() + " dari " + total + " karakter");
 
     statusLabel.setText("Total: " + total + " karakter | Siap");
     avgLevelLabel.setText(String.format(
