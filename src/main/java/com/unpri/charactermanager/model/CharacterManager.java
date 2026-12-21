@@ -88,4 +88,14 @@ public class CharacterManager {
 
         return count;
     }
+        /** Mengembalikan karakter dengan role tertentu (pencarian dilakukan Model). */
+    public ArrayList<Character> findByType(CharacterType type) {
+        ArrayList<Character> result = new ArrayList<>();
+        for (Character c : getAllCharacters()) {
+            if (c.getType() == type) {
+                result.add(c);
+            }
+        }
+        return result;
+    }
 }
