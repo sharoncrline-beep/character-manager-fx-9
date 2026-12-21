@@ -1,6 +1,7 @@
 package com.unpri.charactermanager.view;
 
 import javafx.scene.control.Control;
+import javafx.scene.control.Button;
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
 import com.unpri.charactermanager.model.CharacterType;
@@ -10,6 +11,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
 
 /** Controller untuk CharacterView.fxml: mengatur alur View dan Model, tanpa aturan bisnis. */
@@ -24,6 +27,10 @@ public class CharacterController {
     @FXML private VBox cardsBox;
     @FXML private Label statusLabel;
     @FXML private Label avgLevelLabel;
+    @FXML private Label nameCounter;
+    @FXML private Button saveButton;
+    @FXML private ComboBox<String> filterCombo;
+
 
     private CharacterManager manager;                         // Model, diserahkan oleh Application
 
@@ -34,7 +41,18 @@ public class CharacterController {
         typeCombo.getSelectionModel().selectFirst();          // pilihan awal = role pertama
         levelSpinner.setValueFactory(
                 new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 99, 1)); // level 1-99, awal 1
-        clearMessage();
+
+                saveButton.setDisable(true);                                 // nama masih kosong
+                nameField.textProperty().addListener(                        // LISTENER: dipanggil tiap teks berubah
+                        (observable, oldText, newText) -> onNameChanged(newText));
+                 clearMessage();
+    }
+
+        /** Dipanggil listener setiap isi kolom nama berubah. */
+    private void onNameChanged(String newText) {
+        nameCounter.setText(newText.length() + "/20");           // counter langsung
+        saveButton.setDisable(newText.trim().isEmpty());         // aktif hanya bila ada isi
+        clearMessage();                                          // error lama hilang saat mengetik
     }
         /** Dipanggil Application setelah FXML dimuat: menyerahkan Model lalu menggambar daftar. */
     public void setManager(CharacterManager manager) {
@@ -136,6 +154,20 @@ public class CharacterController {
         resetInputs();
         nameField.requestFocus();
 
+    }
+
+        /** Dari onKeyPressed="#handleNameKey" di FXML. */
+    @FXML
+    private void handleNameKey(KeyEvent event) {
+        if (event.getCode() == KeyCode.ESCAPE) {                 // Esc = batalkan isian
+            handleReset();
+            event.consume();
+        }
+    }
+
+    @FXML
+    private void handleFilter() {
+        // diisi pada langkah filter role
     }
     private void clearMessage() { 
         messageLabel.setText(" ");
