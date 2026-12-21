@@ -134,9 +134,10 @@ Catatan: TODO (jika ada hasil nyata yang berbeda dari harapan, tulis bug-nya dan
 
 - Merge strategy: **Merge commit**
 - Pull Request yang sudah merged:
-  - [PR #3 feat(view): add BorderPane layout with form, cards and status bar](https://github.com/sharoncrline-beep/character-manager-fx-9/pull/3)
-  - [PR #4 feature/controller](https://github.com/sharoncrline-beep/character-manager-fx-9/pull/4)
-  - TODO: PR Model (skeleton dan final), PR README, dan PR lain yang sudah merged
+  -PR #1 feat(controller): setup maven javafx project- #1 (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/1)
+  - feat(model): copy v0.6 model unchanged (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/2)
+  - feat(view): add BorderPane layout with form, cards and status bar (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/3)
+  - 
 - Tag `v0.7` diberikan oleh ketua pada `main` setelah semua PR final merged.
 
 ## Pembagian Kerja
