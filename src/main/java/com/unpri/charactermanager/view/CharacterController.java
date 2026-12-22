@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
@@ -118,6 +119,7 @@ public class CharacterController {
                 selectCard(card, c);
             }
         });
+        card.setTooltip(new Tooltip("HP: " + c.getHitPoints() + "  |  ATK: " + c.getAttackPower()));
         return card;
     }
 
