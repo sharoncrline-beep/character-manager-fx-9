@@ -14,6 +14,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
+import java.util.List;
 
 /** Controller untuk CharacterView.fxml: mengatur alur View dan Model, tanpa aturan bisnis. */
 public class CharacterController {
@@ -34,6 +35,7 @@ public class CharacterController {
 
     private CharacterManager manager;                         // Model, diserahkan oleh Application
     private static final String BASE = "-fx-background-radius: 6; -fx-padding: 8 12;";
+    private static final String ALL_ROLES = "SEMUA";
     private static final String CARD_NORMAL   = "-fx-background-color: #dfe6e9; " + BASE;
     private static final String CARD_HOVER    = "-fx-background-color: #b2bec3; " + BASE;
     private static final String CARD_SELECTED = "-fx-background-color: #6c5ce7; -fx-text-fill: white; " + BASE;
@@ -47,10 +49,16 @@ public class CharacterController {
         levelSpinner.setValueFactory(
                 new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 99, 1)); // level 1-99, awal 1
 
-                saveButton.setDisable(true);                                 // nama masih kosong
+            saveButton.setDisable(true);                                 // nama masih kosong
+                
+                filterCombo.getItems().add(ALL_ROLES);                       // pilihan pertama: tampilkan semua
+        for (CharacterType type : CharacterType.values()) {
+            filterCombo.getItems().add(type.name());                 // satu pilihan per role
+        }
+        filterCombo.getSelectionModel().selectFirst();
                 nameField.textProperty().addListener(                        // LISTENER: dipanggil tiap teks berubah
                         (observable, oldText, newText) -> onNameChanged(newText));
-                 clearMessage();
+                clearMessage();
     }
 
         /** Dipanggil listener setiap isi kolom nama berubah. */
@@ -65,15 +73,18 @@ public class CharacterController {
         refreshList();
     }
 
-    /** Membangun ulang kartu dari data Model dan memperbarui penghitung dan bar status. */
+        /** Membangun ulang kartu dari data Model dan memperbarui penghitung dan bar status. */
     private void refreshList() {
         cardsBox.getChildren().clear();
-                selectedCard = null;                                         // kartu lama sudah dibuang
-        for (Character c : manager.getAllCharacters()) {
+        selectedCard = null;                                         // kartu lama sudah dibuang
+        List<Character> visible = visibleCharacters();
+        for (Character c : visible) {
             cardsBox.getChildren().add(createCard(c));
         }
         int total = manager.getTotalCharacters();
-        countLabel.setText(total + " karakter");
+        countLabel.setText(visible.size() == total
+                ? total + " karakter"
+                : visible.size() + " dari " + total + " karakter");
         statusLabel.setText("Total: " + total + " karakter  |  Siap");
         avgLevelLabel.setText(String.format("Rata-rata level: %.1f", manager.getAverageLevel()));
     }
@@ -193,10 +204,24 @@ public class CharacterController {
         }
     }
 
+        /** Dari onAction="#handleFilter" pada filterCombo. */
     @FXML
     private void handleFilter() {
-        // diisi pada langkah filter role
+        if (manager == null) {                                       // bisa terpicu saat initialize(), sebelum setManager()
+            return;
+        }
+        refreshList();
     }
+
+    /** Daftar yang ditampilkan sesuai filter; pencarian per role dilakukan oleh Model. */
+    private List<Character> visibleCharacters() {
+        String choice = filterCombo.getValue();
+        if (choice == null || ALL_ROLES.equals(choice)) {
+            return manager.getAllCharacters();
+        }
+        return manager.findByType(CharacterType.valueOf(choice));
+    }
+    
     private void clearMessage() { 
         messageLabel.setText(" ");
         messageLabel.setStyle("");
