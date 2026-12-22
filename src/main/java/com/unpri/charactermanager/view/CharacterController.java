@@ -4,6 +4,7 @@ import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.Control;
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
@@ -117,6 +118,13 @@ private void onNameChanged(String newText) {
     Label card = new Label(info);
     card.setMaxWidth(Double.MAX_VALUE);
     card.setStyle(CARD_NORMAL);
+
+    Tooltip tooltip = new Tooltip(
+        "HP: " + c.getHitPoints()
+        + "\nATK: " + c.getAttackPower()
+);
+
+Tooltip.install(card, tooltip);
 
     card.setOnMouseEntered(e -> {
         if (card != selectedCard) card.setStyle(CARD_HOVER);
