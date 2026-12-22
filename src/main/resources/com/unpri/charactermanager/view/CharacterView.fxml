@@ -34,6 +34,7 @@
             <Label fx:id="messageLabel" text=" "/>
             <Button fx:id="saveButton" text="Simpan" maxWidth="Infinity" onAction="#handleSave"/>
             <Button text="Reset" maxWidth="Infinity" onAction="#handleReset"/>
+            <Button fx:id="deleteButton" text="Hapus" maxWidth="Infinity" onAction="#handleDelete"/>
         </VBox>
     </left>
     <center>

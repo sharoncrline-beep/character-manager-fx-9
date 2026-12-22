@@ -30,6 +30,7 @@ public class CharacterController {
     @FXML private Label avgLevelLabel;
     @FXML private Label nameCounter;
     @FXML private Button saveButton;
+    @FXML private Button deleteButton;
     @FXML private ComboBox<String> filterCombo;
 
 
@@ -40,6 +41,7 @@ public class CharacterController {
     private static final String CARD_HOVER    = "-fx-background-color: #b2bec3; " + BASE;
     private static final String CARD_SELECTED = "-fx-background-color: #6c5ce7; -fx-text-fill: white; " + BASE;
     private Label selectedCard;          // kartu terpilih (null = tidak ada)
+    private Character selectedCharacter;     // data karakter dari kartu terpilih (null = tidak ada)
 
     /** Dipanggil FXMLLoader setelah semua field @FXML terisi. */
     @FXML
@@ -50,6 +52,7 @@ public class CharacterController {
                 new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 99, 1)); // level 1-99, awal 1
 
             saveButton.setDisable(true);                                 // nama masih kosong
+            deleteButton.setDisable(true);                               // belum ada kartu terpilih
                 
                 filterCombo.getItems().add(ALL_ROLES);                       // pilihan pertama: tampilkan semua
         for (CharacterType type : CharacterType.values()) {
@@ -77,6 +80,8 @@ public class CharacterController {
     private void refreshList() {
         cardsBox.getChildren().clear();
         selectedCard = null;                                         // kartu lama sudah dibuang
+        selectedCharacter = null;
+        deleteButton.setDisable(true);
         List<Character> visible = visibleCharacters();
         for (Character c : visible) {
             cardsBox.getChildren().add(createCard(c));
@@ -116,16 +121,20 @@ public class CharacterController {
         return card;
     }
 
-        private void selectCard(Label card, Character c) {
+            private void selectCard(Label card, Character c) {
         if (selectedCard != null) {
             selectedCard.setStyle(CARD_NORMAL);                      // kartu lama kembali normal
         }
         if (selectedCard == card) {                                  // klik kartu yang sama = batalkan pilihan
             selectedCard = null;
+            selectedCharacter = null;
+            deleteButton.setDisable(true);
             statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter  |  Siap");
             return;
         }
         selectedCard = card;
+        selectedCharacter = c;
+        deleteButton.setDisable(false);
         card.setStyle(CARD_SELECTED);
         statusLabel.setText("Dipilih: " + c.getName() + " | " + c.getType() + " | Lv." + c.getLevel());
     }
@@ -212,7 +221,18 @@ public class CharacterController {
         }
     }
 
-        /** Dari onAction="#handleFilter" pada filterCombo. */
+        /** Dari onAction="#handleDelete": minta Model menghapus karakter terpilih, lalu gambar ulang. */
+    @FXML
+    private void handleDelete() {
+        if (selectedCharacter == null) {
+            return;
+        }
+        manager.removeCharacter(selectedCharacter);                  // penghapusan dikerjakan Model
+        refreshList();
+    }   
+    
+    /** Dari onAction="#handleFilter" pada filterCombo. */
+
     @FXML
     private void handleFilter() {
         if (manager == null) {                                       // bisa terpicu saat initialize(), sebelum setManager()
