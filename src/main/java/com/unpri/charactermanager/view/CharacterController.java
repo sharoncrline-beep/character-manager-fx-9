@@ -104,7 +104,15 @@ public class CharacterController {
         card.setOnMouseExited(e -> {                                 // pointer keluar
             if (card != selectedCard) card.setStyle(CARD_NORMAL);
         });
-        card.setOnMouseClicked(e -> selectCard(card, c));            // klik = pilih
+               card.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 2) {                            // klik ganda: salin nama ke form
+                nameField.setText(c.getName());
+                nameField.requestFocus();
+                nameField.end();                                     // kursor di akhir teks
+            } else {                                                 // klik tunggal: pilih kartu
+                selectCard(card, c);
+            }
+        });
         return card;
     }
 
