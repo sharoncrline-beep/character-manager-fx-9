@@ -229,7 +229,7 @@ public class CharacterController {
         if (selectedCharacter == null) {
             return;
         }
-        manager.removeCharacter(selectedCharacter);                  // penghapusan dikerjakan Model
+        manager.removeCharacter(selectedCharacter.getName());        // penghapusan dikerjakan Model
         refreshList();
     }   
     

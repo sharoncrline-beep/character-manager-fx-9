@@ -56,7 +56,13 @@ public class CharacterManager {
     }
 
     public void removeCharacter(Character character) {
+        
         characterList.remove(character);
+    }
+
+        /** Menghapus karakter berdasarkan nama (tidak membedakan huruf besar/kecil). */
+    public void removeCharacter(String name) {
+        characterList.removeIf(c -> c.getName().equalsIgnoreCase(name));
     }
 
     public double getAverageLevel() {
