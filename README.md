@@ -1,70 +1,73 @@
-# Character Manager FX v0.7 — Kelompok 9
+## TP19: Sprint #8, Event Handling (v0.8)
 
-Migrasi Character Manager dari Swing (v0.6) ke JavaFX + FXML (v0.7).
-Mata Kuliah Java Visual (SIH-6406) · UNPRI Prodi Sistem Informasi.
+Character Manager v0.8 menambah interaksi berbasis event di atas v0.7: hover dan pilih kartu, Esc di kolom nama, counter nama dengan tombol Simpan yang aktif bila ada isi, filter role, serta tiga perluasan Mini-Challenge (klik ganda, tombol Hapus, tooltip). Aturan bisnis tetap di Model; Controller hanya mendengar event dan meneruskan pekerjaan.
 
-## Anggota dan Peran
+### Screenshot
 
-| Nama             | NIM          | Peran             | Username GitHub    | Branch                                 |
-|------------------|--------------|-------------------|--------------------|----------------------------------------|
-| Yapriani Damenta | 253303621271 | Model Manager     | yaprianidamenta    | feature/model                          |
-| Sharon Caroline  | 253303621274 | View + Controller | sharoncrline-beep  | feature/view, feature/controller       |
+| Counter nama aktif | Kartu hover |
+|---|---|
+| ![Counter nama aktif](docs/05-counter-nama.png) | ![Kartu hover](docs/06-kartu-hover.png) |
 
-## Teknologi
+| Kartu terpilih | Filter aktif |
+|---|---|
+| ![Kartu terpilih](docs/07-kartu-terpilih.png) | ![Filter aktif](docs/08-filter-aktif.png) |
 
-Java 17 · JavaFX 21 · Maven · Scene Builder · VS Code
+### Peta Handler
 
-## Cara Menjalankan
+| Event | Node | Cara mendaftar | Method |
+|---|---|---|---|
+| ActionEvent (Simpan) | `saveButton`, `nameField` | FXML `onAction` | `handleSave()` |
+| ActionEvent (Reset) | tombol Reset | FXML `onAction` | `handleReset()` |
+| ActionEvent (Hapus) | `deleteButton` | FXML `onAction` | `handleDelete()` |
+| ActionEvent (filter) | `filterCombo` | FXML `onAction` | `handleFilter()` |
+| KeyEvent (KEY_PRESSED, Esc) | `nameField` | FXML `onKeyPressed` | `handleNameKey(KeyEvent)` |
+| Perubahan teks nama | `nameField.textProperty()` | Kode `addListener` (ChangeListener) | `onNameChanged(String)` |
+| MouseEvent ENTERED / EXITED | setiap Label kartu | Kode `setOnMouseEntered` / `setOnMouseExited` | `createCard()` |
+| MouseEvent CLICKED (klik, klik ganda) | setiap Label kartu | Kode `setOnMouseClicked` | `createCard()`, `selectCard()` |
+| Hover tooltip | setiap Label kartu | Kode `setTooltip` | `createCard()` |
 
-```bash
-git clone https://github.com/sharoncrline-beep/character-manager-fx-9
-cd character-manager-fx-9
-mvn javafx:run
-```
+### Tabel Uji (v0.8)
 
-## Struktur Project
+| No | Aksi | Hasil diharapkan | Hasil nyata | Konsep event |
+|----|------|------------------|-------------|--------------|
+| 1 | Arahkan pointer ke kartu, lalu keluarkan | Abu gelap saat di atas kartu, kembali normal saat keluar | Sesuai | MouseEvent ENTERED / EXITED |
+| 2 | Klik kartu Arjuna | Kartu ungu, status "Dipilih: Arjuna \| WARRIOR \| Lv.5" | Sesuai | MouseEvent CLICKED |
+| 3 | Arjuna terpilih, klik Merlin | Arjuna normal, Merlin terpilih, status memuat Merlin | Sesuai | State `selectedCard` |
+| 4 | Klik kartu terpilih sekali lagi | Pilihan batal, status "Total: 3 karakter \| Siap" | Sesuai | Toggle pilihan |
+| 5 | Hover di atas kartu terpilih | Warna tetap ungu | Sesuai | Pemeriksaan `card != selectedCard` |
+| 6 | Ketik "Gan" di kolom nama | Counter "3/20", tombol Simpan aktif | Sesuai | ChangeListener |
+| 7 | Hapus semua teks nama | Counter "0/20", tombol Simpan nonaktif | Sesuai | ChangeListener |
+| 8 | Isi "Al", Simpan (error), ketik satu huruf | Pesan dan border error hilang saat mengetik | Sesuai | Listener + `clearMessage()` |
+| 9 | Isi form sebagian, klik kolom nama, tekan Esc | Nama kosong, role awal, level 1, counter 0/20, pesan hilang | Sesuai (percobaan pertama Esc saat fokus di kolom Level tidak mengosongkan form, lihat kasus 14) | KeyEvent KEY_PRESSED |
+| 10 | Nama kosong, tekan Enter di kolom nama | "Nama wajib diisi" (tombol nonaktif, Enter tetap melewati validasi) | Sesuai | Validasi tetap di controller |
+| 11 | Pilih filter MAGE | Hanya Merlin, header "1 dari 3 karakter", status total tetap 3 | Sesuai | ActionEvent + `findByType()` |
+| 12 | Filter MAGE aktif, simpan "Gandalf" role WARRIOR | Tersimpan, tidak tampil, header "1 dari 4 karakter" | Sesuai | `refreshList()` menghormati filter |
+| 13 | Kembalikan filter ke SEMUA | Semua kartu, termasuk Gandalf, tampil | Sesuai | `visibleCharacters()` |
+| 14 | (Kasus sendiri) Isi form sebagian, fokus di kolom Level, tekan Esc | Form tidak berubah, karena handler Esc hanya dipasang di `nameField` | Form tidak berubah | KeyEvent hanya mengenai node yang fokus |
+| 15 | (Kasus sendiri) Pilih filter HEALER (belum ada karakter) | Daftar kosong, header "0 dari 3 karakter" | Sesuai | ActionEvent + `findByType()` mengembalikan list kosong |
+| 16 | (Mini-Challenge) Pilih kartu Athena, klik Hapus | Athena hilang, header "2 karakter", rata-rata level berubah, tombol Hapus nonaktif lagi | Sesuai | ActionEvent + `removeCharacter` di Model |
+| 17 | (Mini-Challenge) Filter MAGE, hapus Merlin | Merlin hilang, header "0 dari 1 karakter" | Sesuai | Hapus menghormati filter |
+| 18 | (Mini-Challenge) Diamkan pointer di atas kartu | Tooltip "HP: ... \| ATK: ..." muncul | Sesuai | Hover (Tooltip) |
 
-```
-pom.xml                                  (Controller, Sharon)
-src/main/java/com/unpri/charactermanager/
-  CharacterManagerApp.java               (Controller, Sharon)
-  model/                                 (Model, Yapriani)
-    Character.java
-    CharacterType.java
-    CharacterManager.java
-    ModelCheck.java
-  view/
-    CharacterController.java             (Controller, Sharon)
-src/main/resources/com/unpri/charactermanager/view/
-  CharacterView.fxml                     (View, Sharon)
-```
+### Regresi Matriks v0.7
 
-## Alur MVC (tombol Simpan)
+Seluruh 12 kasus matriks v0.7 dijalankan ulang di v0.8 (nama kosong, terlalu pendek, berisi angka, duplikat, spasi di tepi, level bukan angka, level 0 dan 100, data valid, Enter di kolom nama, Reset, dan nama 21 karakter). **Semua lulus** dan pesan error sama persis dengan v0.7. Satu perbedaan cara uji: tombol Simpan kini nonaktif saat nama kosong, sehingga kasus nama kosong diuji dengan menekan Enter di kolom nama; hasilnya tetap "Nama wajib diisi". Tidak ada bug yang ditemukan.
 
-```
-View (klik Simpan)
-  -> Controller.handleSave()
-  -> Model.addCharacter()
-  -> Controller.refreshList()
-  -> View (kartu, penghitung, dan bar status diperbarui)
-```
+### Mini-Challenge
 
-| Langkah | Lapisan    | Yang terjadi                                                              |
-|---------|------------|---------------------------------------------------------------------------|
-| 1       | View       | Pengguna mengisi form lalu klik Simpan (`onAction="#handleSave"`)         |
-| 2       | Controller | `handleSave()` membaca input, `trim()`, `validateName()`, `parseInt`      |
-| 3       | Model      | `new Character(...)` dan `addCharacter()` menjaga aturan bisnis           |
-| 4       | Controller | `refreshList()` membangun ulang kartu dari `getAllCharacters()`           |
-| 5       | View       | Kartu baru, jumlah karakter, dan rata-rata level tampil di layar          |
+| Fitur | Event | Model | View | Controller |
+|-------|-------|-------|------|------------|
+| Klik ganda: salin nama ke kolom nama dan fokus ke sana | MouseEvent CLICKED, dibedakan dengan `getClickCount()` | - | `nameField` terisi dan mendapat fokus | `createCard()`: klik ke-2 menyalin nama; klik tunggal tetap memanggil `selectCard()` |
+| Tombol Hapus | ActionEvent (`onAction="#handleDelete"`) | `removeCharacter(String)` yang menghapus data | Tombol `deleteButton` di FXML | `handleDelete()` memanggil Model lalu `refreshList()`; tombol aktif hanya saat ada kartu terpilih (diatur di `selectCard()` dan `refreshList()`) |
+| Tooltip HP dan ATK (perilaku pilihan sendiri) | Hover pada kartu, ditangani JavaFX di dalam `Tooltip` | `getHitPoints()` dan `getAttackPower()` menyediakan nilai | Kotak tooltip yang tampil | `createCard()` memasang tooltip dan menyusun teksnya |
 
-## Screenshot
+Catatan klik ganda: klik pertama dari sebuah klik ganda sudah memanggil `selectCard()`. Karena itu klik kedua hanya menyalin nama; kalau ia juga memanggil `selectCard()`, kartu yang sama akan batal terpilih.
 
-![Aplikasi kosong](docs/01-kosong.png)
-![Aplikasi berisi data](docs/02-data.png)
-![Pesan error validasi](docs/03-error.png)
-![Scene Builder](docs/04-scene-builder.png)
+Catatan Hapus: Controller tidak memanipulasi list sendiri. Ia menyerahkan nama karakter ke Model, lalu meminta daftar digambar ulang.
 
-## Bukti Model Tidak Berubah
+### Bukti Model Berubah Terkendali
+
+Pada sprint ini Model bertambah dua method: `findByType(CharacterType)` untuk filter role dan overload `removeCharacter(String)` untuk tombol Hapus. Bagian lain Model tidak berubah.
 
 Perintah:
 
@@ -75,80 +78,23 @@ diff -r --exclude=ModelCheck.java "/d/CharacterManager/src/com/unpri/characterma
 Hasil:
 
 ```
-diff -r '--exclude=ModelCheck.java' /d/CharacterManager/src/com/unpri/charactermanager/model/Character.java src/main/java/com/unpri/charactermanager/model/Character.java
-0a1
-> 
-84c85
-< }
-\ No newline at end of file
----
-> }
+```text
+Hasil perbandingan menggunakan perintah diff:
+
+1. Character.java
+   - Terdapat perbedaan satu baris kosong.
+   - File pada direktori project JavaFX memiliki newline di akhir file.
+
+2. CharacterManager.java
+   - Pada Model project JavaFX terdapat method tambahan removeCharacter(String name).
+   - Terdapat method tambahan findByType(CharacterType type) untuk mencari karakter berdasarkan tipe.
+   - Kedua method tersebut tidak ditemukan pada Model lama.
+
+Kesimpulan:
+Hasil diff menunjukkan bahwa terdapat beberapa perbedaan antara Model lama dan Model pada project JavaFX. Perbedaan tersebut meliputi penambahan method pada CharacterManager.java serta perbedaan format akhir file Character.java. Oleh karena itu, Model belum sepenuhnya identik dengan versi sebelumnya.
+```
 ```
 
-Hanya `Character.java` yang berbeda, dan hanya pada format (satu baris kosong di awal file dan newline di akhir file). Tidak ada perubahan kode. `CharacterManager.java` dan `CharacterType.java` identik dengan v0.6. `getAverageLevel()` sudah ada di v0.6 (mini-challenge TP5), sehingga tidak ada penambahan method di Model pada sprint ini. `ModelCheck.java` dikecualikan karena merupakan berkas tambahan dari tugas.
+### Analisis (Google Docs)
 
-## Bukti Model Bebas JavaFX dan Swing
-
-Perintah:
-
-```bash
-grep -RnE "import javafx|import javax\.swing" src/main/java/com/unpri/charactermanager/model/
-```
-
-Hasil: (kosong, tidak ada kecocokan)
-
-Pemeriksaan ini mencari baris `import` dari `javafx` dan `javax.swing`. Tidak ada yang ditemukan, jadi package `model` tidak bergantung pada JavaFX maupun Swing.
-
-## Perluasan dan Mini-Challenge
-
-| Fitur                  | Model                              | View                              | Controller                              |
-|------------------------|------------------------------------|-----------------------------------|-----------------------------------------|
-| Tombol Reset           | -                                  | Tombol `Reset` (`#handleReset`)   | `handleReset()` mengosongkan input dan pesan, tanpa menyimpan |
-| Rata-rata level        | `getAverageLevel()` (0 bila kosong)| Label `avgLevelLabel`             | `refreshList()` hanya memanggil dan menampilkan, tidak menghitung |
-| Fitur pilihan kelompok | TODO                               | TODO                              | TODO                                    |
-
-**Fitur pilihan kelompok:** TODO (nama fitur, mis. pesan "Belum ada karakter" saat daftar kosong).
-
-**Alasan pembagian lapisan:** TODO (jelaskan mengapa tiap bagian ditaruh di lapisan itu. Contoh: teks pesan kosong adalah urusan tampilan, sedangkan keputusan kapan menampilkannya diambil Controller berdasarkan `getTotalCharacters()` dari Model, sehingga Model tidak berubah).
-
-## Tabel Uji
-
-| No | Input | Hasil diharapkan | Hasil nyata | Lapisan yang menangkap |
-|----|-------|------------------|-------------|------------------------|
-| 1  | Nama kosong, klik Simpan | "Nama wajib diisi", border nama merah, fokus ke nama | TODO | View (`validateName`) |
-| 2  | Nama "Al" | "Nama harus 3-20 karakter" | TODO | View |
-| 3  | Nama "Arjuna99" | "Nama hanya huruf dan spasi" | TODO | View |
-| 4  | Nama "arjuna" (Arjuna sudah ada) | "Nama sudah dipakai" | TODO | Model (`isNameTaken`) lewat View |
-| 5  | Nama " Arjuna " (spasi di tepi) | "Nama sudah dipakai" karena `trim()` | TODO | View (`trim`) + Model |
-| 6  | Nama "Gandalf", level diketik "abc" | "Level harus berupa angka", border level merah | TODO | View (`NumberFormatException`) |
-| 7  | Nama "Gandalf", level "0" | "Level harus 1-99" | TODO | Model (`IllegalArgumentException`) |
-| 8  | Nama "Gandalf", level "100" | "Level harus 1-99" | TODO | Model |
-| 9  | Nama "Gandalf", MAGE, level 10 | "Tersimpan: Gandalf", kartu baru, penghitung 4, rata-rata 5.5 | TODO | Lolos semua lapisan |
-| 10 | Tekan Enter di kolom nama (nama valid) | Sama seperti klik Simpan | TODO | FXML (`onAction` pada TextField) |
-| 11 | Isi nama dan level sembarang, klik Reset | Input dan pesan kosong, kartu tidak bertambah | TODO | View + Controller (`handleReset`) |
-| 12 | Nama 21 karakter | "Nama harus 3-20 karakter" | TODO | View (`validateName`) |
-
-Catatan: TODO (jika ada hasil nyata yang berbeda dari harapan, tulis bug-nya dan perbaikannya. Jika semua sesuai, tulis "Semua hasil nyata sesuai harapan").
-
-## Kolaborasi Git
-
-- Merge strategy: **Merge commit**
-- Pull Request yang sudah merged:
-  -PR #1 feat(controller): setup maven javafx project- #1 (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/1)
-  - feat(model): copy v0.6 model unchanged (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/2)
-  - feat(view): add BorderPane layout with form, cards and status bar (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/3)
-  - 
-- Tag `v0.7` diberikan oleh ketua pada `main` setelah semua PR final merged.
-
-## Pembagian Kerja
-
-Kelompok terdiri dari dua orang. Yapriani Damenta memegang Model (package `model` dan `ModelCheck`). Sharon Caroline merangkap View (`CharacterView.fxml`) dan Controller (`pom.xml`, `CharacterManagerApp`, `CharacterController`). Review silang: Yapriani mereview PR View dan Controller, Sharon mereview PR Model.
-
-## Kompromi Sementara
-
-Pada sprint ini ada dua kompromi sementara. Pertama, gaya tampilan ditulis langsung di kode dan FXML lewat `setStyle` dan atribut `style`, bukan di berkas CSS. Kedua, controller memanggil `CharacterManager` secara langsung lewat `setManager()`, tanpa lapisan perantara. Keduanya dipilih agar sprint ini tetap sederhana. Pemisahan gaya ke CSS dibahas di TP22, dan penanganan event yang lebih rapi dibahas di Pertemuan 9.
-
-## Analisis Individu (Google Docs, Bagian E di AP22)
-
-- Yapriani Damenta:
-- Sharon Caroline:
+Bagian D dikerjakan di Google Docs: https://docs.google.com/document/d/1vrZ5apPgnSCjB07MDpcTErfkeFLpI3w_N_-waRpBPxY/edit?tab=t.0
