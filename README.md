@@ -97,4 +97,4 @@ Hasil diff menunjukkan bahwa terdapat beberapa perbedaan antara Model lama dan M
 
 ### Analisis (Google Docs)
 
-Bagian D dikerjakan di Google Docs: https://docs.google.com/document/d/1vrZ5apPgnSCjB07MDpcTErfkeFLpI3w_N_-waRpBPxY/edit?tab=t.0
+Bagian D dikerjakan di Google Docs: https://docs.google.com/document/d/17vGlXWf6gbG0lt5_8p_ZuPlq9kF0IIQrrkjn5o_sgTA/edit?tab=t.0
