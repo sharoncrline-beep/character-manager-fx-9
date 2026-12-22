@@ -77,7 +77,7 @@ public class ModelCheck {
         );
 
         // Pemeriksaan 9: Karakter berhasil dihapus
-        manager.removeCharacter(arjuna);
+        manager.removeCharacter(arjuna.getName());
 
         check(
             "Karakter berhasil dihapus",
