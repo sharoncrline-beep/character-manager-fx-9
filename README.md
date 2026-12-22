@@ -134,9 +134,10 @@ Catatan: TODO (jika ada hasil nyata yang berbeda dari harapan, tulis bug-nya dan
 
 - Merge strategy: **Merge commit**
 - Pull Request yang sudah merged:
-  - [PR #3 feat(view): add BorderPane layout with form, cards and status bar](https://github.com/sharoncrline-beep/character-manager-fx-9/pull/3)
-  - [PR #4 feature/controller](https://github.com/sharoncrline-beep/character-manager-fx-9/pull/4)
-  - TODO: PR Model (skeleton dan final), PR README, dan PR lain yang sudah merged
+  -PR #1 feat(controller): setup maven javafx project- #1 (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/1)
+  - feat(model): copy v0.6 model unchanged (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/2)
+  - feat(view): add BorderPane layout with form, cards and status bar (https://github.com/sharoncrline-beep/character-manager-fx-9/pull/3)
+  - 
 - Tag `v0.7` diberikan oleh ketua pada `main` setelah semua PR final merged.
 
 ## Pembagian Kerja
@@ -149,5 +150,5 @@ Pada sprint ini ada dua kompromi sementara. Pertama, gaya tampilan ditulis langs
 
 ## Analisis Individu (Google Docs, Bagian E di AP22)
 
-- Yapriani Damenta:
-- Sharon Caroline:
+- Yapriani Damenta: https://docs.google.com/document/d/17JD9OiZMVJTdj3VAaRFfhRytvAUzd1Gx1xjF5CJzdAI/edit?usp=sharing
+- Sharon Caroline: https://docs.google.com/document/d/1vrZ5apPgnSCjB07MDpcTErfkeFLpI3w_N_-waRpBPxY/edit?tab=t.0#heading=h.2ssat4wbankg
